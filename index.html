@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAGOM ARC｜衡弧</title>
+  <meta name="description" content="LAGOM ARC｜衡弧，高端极简重心自锁躺椅单页官网。" />
+  <style>
+    :root {
+      --bg: #f5efe7;
+      --bg-soft: #fbf7f2;
+      --bg-warm: #fff6ea;
+      --panel: rgba(255, 255, 255, 0.6);
+      --panel-strong: rgba(255, 255, 255, 0.78);
+      --text: #111111;
+      --muted: rgba(17, 17, 17, 0.68);
+      --muted-2: rgba(17, 17, 17, 0.5);
+      --line: rgba(17, 17, 17, 0.08);
+      --white-line: rgba(255, 255, 255, 0.25);
+      --accent: #c78b50;
+      --accent-soft: rgba(199, 139, 80, 0.14);
+      --shadow-soft: 0 16px 44px rgba(48, 31, 14, 0.06);
+      --shadow-panel: 0 28px 90px rgba(38, 24, 10, 0.08);
+      --shadow-float: 0 40px 130px rgba(30, 18, 8, 0.14);
+      --radius-md: 1.4rem;
+      --radius-lg: 2rem;
+      --radius-xl: 2.6rem;
+      --radius-2xl: 3rem;
+      --container: 1200px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --ease: cubic-bezier(.22,1,.36,1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(255, 213, 160, 0.34), transparent 34%),
+        linear-gradient(180deg, var(--bg-warm) 0%, var(--bg) 18%, var(--bg) 100%);
+      letter-spacing: 0.01em;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 14% 84%, rgba(175, 144, 108, 0.12), transparent 24%),
+        radial-gradient(circle at 84% 16%, rgba(255, 216, 160, 0.16), transparent 24%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.035;
+      background-image:
+        linear-gradient(rgba(0,0,0,0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.45) 1px, transparent 1px);
+      background-size: 3px 3px;
+      mix-blend-mode: multiply;
+    }
+
+    img { display: block; width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      overflow: hidden;
+    }
+    .ambient::before,
+    .ambient::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(80px);
+      opacity: 0.55;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .ambient::before {
+      width: 34rem;
+      height: 34rem;
+      top: -8rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle at center, rgba(255, 214, 154, 0.42), rgba(255, 214, 154, 0) 62%);
+    }
+    .ambient::after {
+      width: 22rem;
+      height: 22rem;
+      left: -4rem;
+      bottom: 2rem;
+      background: radial-gradient(circle at center, rgba(155, 126, 93, 0.22), rgba(155, 126, 93, 0) 62%);
+      animation-duration: 22s;
+      animation-delay: -6s;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 22rem;
+      height: 22rem;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(circle at center, rgba(255, 225, 185, 0.16), rgba(255, 225, 185, 0) 62%);
+      transform: translate3d(-50%, -50%, 0);
+      filter: blur(12px);
+      opacity: 0;
+      transition: opacity 400ms var(--ease);
+    }
+    body.pointer-ready .cursor-glow { opacity: 1; }
+
+    .container {
+      width: min(calc(100% - 40px), var(--container));
+      margin: 0 auto;
+      min-width: 0;
+    }
+
+    .section { padding: 108px 0 0; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 1.5rem;
+      height: 1px;
+      background: rgba(17, 17, 17, 0.16);
+    }
+
+    .section-head {
+      display: grid;
+      gap: 1.1rem;
+      max-width: 48rem;
+      margin-bottom: 2.6rem;
+    }
+    .section-title {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+      font-weight: 650;
+    }
+    .section-copy {
+      margin: 0;
+      max-width: 42rem;
+      font-size: 1.03rem;
+      color: var(--muted);
+    }
+
+    .header-shell {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding-top: 14px;
+    }
+    .header {
+      width: min(calc(100% - 24px), calc(var(--container) + 24px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.92rem 1.08rem;
+      border-radius: 999px;
+      border: 1px solid rgba(17,17,17,0.08);
+      background: rgba(251, 247, 241, 0.7);
+      box-shadow: 0 12px 40px rgba(50, 34, 19, 0.08);
+      backdrop-filter: blur(18px) saturate(125%);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+      transition: width 300ms var(--ease), padding 300ms var(--ease), background 300ms var(--ease), box-shadow 300ms var(--ease);
+    }
+    .header.scrolled {
+      width: min(calc(100% - 16px), calc(var(--container) + 10px));
+      padding: 0.82rem 0.95rem;
+      box-shadow: 0 18px 56px rgba(42, 28, 13, 0.12);
+      background: rgba(251, 247, 241, 0.82);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.82rem;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 2.55rem;
+      height: 2.55rem;
+      display: grid;
+      place-items: center;
+      border-radius: 1rem;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: linear-gradient(160deg, #111111 0%, #292929 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 10px 26px rgba(17,17,17,0.16);
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: grid;
+      gap: 0.1rem;
+      line-height: 1.15;
+    }
+    .brand-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted-2);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    .nav a {
+      position: relative;
+      padding: 0.18rem 0;
+      transition: color 240ms var(--ease);
+    }
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -0.42rem;
+      height: 1px;
+      transform: scaleX(0);
+      transform-origin: left;
+      background: currentColor;
+      opacity: 0.65;
+      transition: transform 260ms var(--ease);
+    }
+    .nav a:hover,
+    .nav a.active { color: var(--text); }
+    .nav a:hover::after,
+    .nav a.active::after { transform: scaleX(1); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.52rem;
+      padding: 0.92rem 1.2rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 260ms var(--ease), background 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease), opacity 260ms var(--ease);
+    }
+    .btn svg { width: 1rem; height: 1rem; }
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(180deg, #171717 0%, #0c0c0c 100%);
+      box-shadow: 0 18px 34px rgba(17,17,17,0.16), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 22px 42px rgba(17,17,17,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255,255,255,0.54);
+      border: 1px solid rgba(17,17,17,0.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.78); }
+
+    .btn-ghost {
+      color: var(--muted);
+      background: transparent;
+    }
+    .btn-ghost:hover {
+      color: var(--text);
+      background: rgba(17,17,17,0.04);
+    }
+
+    .magnetic-wrap {
+      display: inline-flex;
+      transform: translate3d(0,0,0);
+      transition: transform 240ms var(--ease);
+    }
+
+    .hero {
+      position: relative;
+      padding-top: 56px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: center;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2rem;
+      padding: 0.5rem 0.84rem;
+      border-radius: 999px;
+      border: 1px solid rgba(17,17,17,0.08);
+      background: rgba(255,255,255,0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 0.74rem;
+      color: var(--muted);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.42);
+    }
+    .pill::before {
+      content: "";
+      width: 0.36rem;
+      height: 0.36rem;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px var(--accent-soft);
+      opacity: 0.85;
+    }
+
+    .hero-copy {
+      max-width: 42rem;
+      min-width: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(3rem, 7vw, 5.8rem);
+      line-height: 0.93;
+      letter-spacing: -0.075em;
+      font-weight: 650;
+    }
+    .hero-title span {
+      display: block;
+      margin-top: 0.42rem;
+      color: rgba(17,17,17,0.42);
+      font-weight: 560;
+    }
+
+    .hero-lead {
+      margin: 1.6rem 0 0;
+      max-width: 38rem;
+      font-size: 1.08rem;
+      color: var(--muted);
+      line-height: 1.86;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 2rem;
+    }
+    .metric {
+      padding: 1rem 1rem 1.05rem;
+      border-radius: 1.3rem;
+      background: rgba(255,255,255,0.46);
+      border: 1px solid rgba(17,17,17,0.06);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+      transition: transform 320ms var(--ease), box-shadow 320ms var(--ease), background 320ms var(--ease);
+    }
+    .metric:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px rgba(42, 28, 13, 0.08);
+      background: rgba(255,255,255,0.64);
+    }
+    .metric-label {
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+    }
+    .metric-value {
+      margin-top: 0.45rem;
+      font-size: 1.05rem;
+      font-weight: 620;
+      letter-spacing: -0.02em;
+    }
+
+    .price-panel {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.1rem;
+      align-items: center;
+      margin-top: 2rem;
+      padding: 1.2rem 1.25rem;
+      border-radius: 1.7rem;
+      background: linear-gradient(180deg, rgba(255,255,255,0.76) 0%, rgba(255,255,255,0.54) 100%);
+      border: 1px solid rgba(17,17,17,0.08);
+      box-shadow: var(--shadow-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .price-badge {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 1rem;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: linear-gradient(160deg, #cb8e4c 0%, #9f6732 100%);
+      box-shadow: 0 18px 30px rgba(197, 138, 74, 0.2);
+      flex-shrink: 0;
+    }
+    .price-copy {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .price-info {
+      display: grid;
+      gap: 0.14rem;
+    }
+    .price-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+    }
+    .price-value {
+      font-size: clamp(1.35rem, 2vw, 1.8rem);
+      letter-spacing: -0.04em;
+      font-weight: 650;
+      transition: transform 280ms var(--ease), opacity 280ms var(--ease);
+    }
+    .price-value.bump {
+      transform: translateY(-2px);
+      opacity: 0.84;
+    }
+    .price-note {
+      font-size: 0.84rem;
+      color: var(--muted-2);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+    .icon-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.35rem;
+      margin-top: 1.25rem;
+      font-size: 0.93rem;
+      color: var(--muted-2);
+    }
+    .icon-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.52rem;
+    }
+    .icon-meta svg { width: 1rem; height: 1rem; opacity: 0.8; }
+
+    .hero-visual {
+      position: relative;
+      min-height: 44rem;
+      perspective: 1200px;
+      min-width: 0;
+    }
+    .floating-chip {
+      position: absolute;
+      padding: 0.8rem 0.95rem;
+      border-radius: 1.25rem;
+      background: rgba(255,255,255,0.66);
+      border: 1px solid rgba(17,17,17,0.05);
+      box-shadow: 0 18px 40px rgba(35, 22, 10, 0.09);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      font-size: 0.88rem;
+      color: var(--muted);
+      transition: transform 500ms var(--ease), opacity 500ms var(--ease);
+    }
+    .floating-chip strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-top: 0.15rem;
+    }
+    .chip-a { top: 1.2rem; right: -0.8rem; }
+    .chip-b { bottom: 8rem; left: -1.2rem; }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-2xl);
+      border: 1px solid rgba(255,255,255,0.42);
+      background: linear-gradient(180deg, rgba(255,255,255,0.84) 0%, rgba(255,255,255,0.48) 100%);
+      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255,255,255,0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transform-style: preserve-3d;
+      transition: transform 700ms var(--ease), box-shadow 700ms var(--ease);
+    }
+
+    .hero-media {
+      position: relative;
+      height: 44rem;
+      overflow: hidden;
+    }
+    .hero-media img {
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.04);
+      transition: transform 1400ms var(--ease), opacity 320ms var(--ease);
+    }
+    .hero-card:hover .hero-media img { transform: scale(1.08); }
+    .hero-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 18%),
+        linear-gradient(0deg, rgba(20,13,7,0.24) 0%, rgba(20,13,7,0.02) 42%, rgba(255,255,255,0) 64%);
+    }
+
+    .hero-floating {
+      position: absolute;
+      left: 1.15rem;
+      right: 1.15rem;
+      bottom: 1.15rem;
+      display: grid;
+      gap: 1rem;
+      padding: 1.15rem 1.2rem;
+      border-radius: 1.6rem;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      z-index: 2;
+      transform: translateZ(50px);
+    }
+    .hero-floating-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .hero-floating-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+    }
+    .hero-floating-title {
+      margin-top: 0.25rem;
+      font-size: 1.14rem;
+      font-weight: 620;
+      letter-spacing: -0.02em;
+    }
+    .hero-floating-sub {
+      margin-top: 0.25rem;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.72);
+      max-width: 23rem;
+      transition: opacity 240ms var(--ease);
+    }
+    .hero-floating-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.86);
+    }
+    .hero-floating-bottom {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .hero-stat small {
+      display: block;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.58);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .hero-stat strong {
+      display: block;
+      margin-top: 0.28rem;
+      font-size: 0.96rem;
+      font-weight: 620;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .panel {
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.5) 100%);
+      border: 1px solid rgba(17,17,17,0.08);
+      box-shadow: var(--shadow-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 360ms var(--ease), box-shadow 360ms var(--ease), background 360ms var(--ease);
+    }
+    .panel:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 34px 92px rgba(35, 22, 10, 0.1);
+      background: linear-gradient(180deg, rgba(255,255,255,0.76) 0%, rgba(255,255,255,0.56) 100%);
+    }
+    .panel-body { padding: 1.55rem; }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: clamp(1.25rem, 2.4vw, 2rem);
+      align-items: stretch;
+    }
+    .story-copy {
+      display: grid;
+      gap: 1.25rem;
+    }
+    .story-copy p {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.9;
+    }
+    .story-card {
+      display: grid;
+      gap: 1rem;
+      height: 100%;
+    }
+    .quote-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 18rem;
+    }
+    .quote-card::before {
+      content: "“";
+      position: absolute;
+      top: 0.75rem;
+      right: 1.2rem;
+      font-size: 7rem;
+      line-height: 1;
+      font-weight: 700;
+      color: rgba(17,17,17,0.06);
+    }
+    .quote-label {
+      font-size: 0.82rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+    }
+    .quote {
+      margin-top: 0.95rem;
+      max-width: 27rem;
+      font-size: clamp(1.5rem, 2.5vw, 2.3rem);
+      line-height: 1.22;
+      letter-spacing: -0.05em;
+      font-weight: 640;
+    }
+    .quote span { color: rgba(17,17,17,0.42); }
+
+    .story-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .mini-card-title {
+      font-size: 0.98rem;
+      font-weight: 620;
+      letter-spacing: -0.02em;
+    }
+    .mini-card-copy {
+      margin-top: 0.55rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .design-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: clamp(1.25rem, 2.6vw, 2.2rem);
+      align-items: start;
+    }
+
+    .variant-box {
+      margin-top: 2rem;
+      padding: 1.25rem;
+      border-radius: 1.8rem;
+      background: linear-gradient(180deg, rgba(255,255,255,0.82), rgba(255,255,255,0.56));
+      border: 1px solid rgba(17,17,17,0.08);
+      box-shadow: var(--shadow-soft);
+    }
+    .variant-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .variant-title {
+      font-size: 1rem;
+      font-weight: 620;
+      letter-spacing: -0.02em;
+    }
+    .variant-sub {
+      margin-top: 0.35rem;
+      font-size: 0.88rem;
+      color: var(--muted-2);
+    }
+    .variant-price {
+      display: grid;
+      justify-items: end;
+    }
+    .variant-price small {
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+    }
+    .variant-price strong {
+      margin-top: 0.2rem;
+      font-size: 1.24rem;
+      letter-spacing: -0.03em;
+      transition: transform 280ms var(--ease), opacity 280ms var(--ease);
+    }
+    .variant-price strong.bump {
+      transform: translateY(-2px);
+      opacity: 0.82;
+    }
+
+    .variant-options {
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+    .variant-btn {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.05rem;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(17,17,17,0.08);
+      background: rgba(255,255,255,0.42);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 260ms var(--ease);
+      text-align: left;
+    }
+    .variant-btn span:first-child {
+      font-size: 0.95rem;
+      font-weight: 560;
+      color: var(--text);
+    }
+    .variant-btn span:last-child {
+      font-size: 0.82rem;
+      color: var(--muted-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .variant-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.78);
+    }
+    .variant-btn.active {
+      background: linear-gradient(180deg, rgba(17,17,17,0.95), rgba(17,17,17,0.82));
+      border-color: rgba(17,17,17,0.94);
+      box-shadow: 0 18px 34px rgba(17,17,17,0.14);
+    }
+    .variant-btn.active span:first-child,
+    .variant-btn.active span:last-child { color: #fff; }
+    .variant-btn.active::after {
+      content: "";
+      width: 0.56rem;
+      height: 0.56rem;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 0 6px rgba(255,255,255,0.18);
+      flex-shrink: 0;
+    }
+
+    .design-visual { display: grid; gap: 1rem; }
+
+    .design-main {
+      position: relative;
+      overflow: hidden;
+      min-height: 32rem;
+    }
+    .design-main img {
+      height: 32rem;
+      object-fit: cover;
+      transition: transform 1400ms var(--ease);
+    }
+    .design-main:hover img { transform: scale(1.05); }
+    .design-main::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(20,13,7,0.2), transparent 48%);
+    }
+    .design-note {
+      position: absolute;
+      left: 1.1rem;
+      right: 1.1rem;
+      bottom: 1.1rem;
+      padding: 1rem 1.05rem;
+      border-radius: 1.35rem;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      z-index: 2;
+    }
+    .design-note-title {
+      font-size: 1rem;
+      font-weight: 620;
+    }
+    .design-note-copy {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.72);
+    }
+
+    .design-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .gallery-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1.8rem;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.86fr);
+      gap: 1rem;
+    }
+    .gallery-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 32rem;
+    }
+    .gallery-card.small { min-height: 32rem; }
+    .gallery-card img {
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1200ms var(--ease), filter 1200ms var(--ease);
+    }
+    .gallery-card:hover img {
+      transform: scale(1.04);
+      filter: saturate(1.04) contrast(1.02);
+    }
+    .gallery-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 1.15rem 1.2rem;
+      background: linear-gradient(0deg, rgba(17,17,17,0.58), rgba(17,17,17,0));
+      color: #fff;
+      transition: transform 600ms var(--ease);
+    }
+    .gallery-card:hover .gallery-overlay { transform: translateY(-4px); }
+    .gallery-overlay h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 620;
+      letter-spacing: -0.02em;
+    }
+    .gallery-overlay p {
+      margin: 0.35rem 0 0;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.76);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+      align-items: stretch;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: clamp(1.25rem, 2.4vw, 2rem);
+      align-items: start;
+    }
+    .spec-sheet { overflow: hidden; }
+    .spec-sheet .panel-body {
+      padding-top: 1.1rem;
+      padding-bottom: 1.1rem;
+    }
+    .spec-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(17,17,17,0.08);
+      font-size: 0.96rem;
+    }
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-key { color: var(--muted-2); }
+    .spec-val {
+      color: rgba(17,17,17,0.88);
+      font-weight: 520;
+    }
+
+    .delivery-grid { display: grid; gap: 1rem; }
+
+    .bullet-list {
+      display: grid;
+      gap: 0.9rem;
+      margin-top: 0.95rem;
+    }
+    .bullet-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .bullet-item::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      margin-top: 0.52rem;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .footer {
+      margin-top: 6rem;
+      padding: 1rem 0 2rem;
+    }
+    .footer-shell {
+      border-radius: 2rem;
+      border: 1px solid rgba(17,17,17,0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.48));
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(1.25rem, 2.4vw, 2rem);
+      padding: 2rem 2rem 1.5rem;
+      border-bottom: 1px solid rgba(17,17,17,0.08);
+    }
+
+    @media (max-width: 1280px) {
+      .container {
+        width: min(calc(100% - 32px), var(--container));
+      }
+
+      .hero-grid,
+      .story-grid,
+      .design-grid,
+      .specs-grid,
+      .footer-top {
+        gap: 1.5rem;
+      }
+
+      .hero-media,
+      .hero-media img {
+        height: 40rem;
+      }
+
+      .design-main,
+      .design-main img,
+      .gallery-card,
+      .gallery-card.small {
+        min-height: 28rem;
+      }
+
+      .design-main img,
+      .gallery-card img {
+        height: 28rem;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy,
+      .hero-visual {
+        max-width: none;
+      }
+
+      .hero-visual {
+        min-height: auto;
+      }
+
+      .hero-media,
+      .hero-media img {
+        height: 32rem;
+      }
+
+      .story-grid,
+      .design-grid,
+      .specs-grid,
+      .footer-top {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-grid,
+      .design-mini-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-links-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .footer-brand h3 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.04em;
+    }
+    .footer-brand p {
+      margin: 0.8rem 0 0;
+      max-width: 28rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .footer-links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 2rem;
+    }
+    .footer-col h4 {
+      margin: 0;
+      font-size: 0.84rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+    }
+    .footer-col .list {
+      display: grid;
+      gap: 0.38rem;
+      margin-top: 0.75rem;
+      font-size: 0.96rem;
+      color: var(--muted);
+    }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 2rem 1.15rem;
+      font-size: 0.88rem;
+      color: var(--muted-2);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      filter: blur(8px);
+      transition: opacity 900ms var(--ease), transform 900ms var(--ease), filter 900ms var(--ease);
+    }
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+    .delay-1 { transition-delay: 100ms; }
+    .delay-2 { transition-delay: 180ms; }
+    .delay-3 { transition-delay: 260ms; }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(18px, 14px, 0) scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .ambient::before,
+      .ambient::after,
+      .btn,
+      .panel,
+      .metric,
+      .gallery-card img,
+      .variant-btn,
+      .nav a::after,
+      .hero-card,
+      .hero-media img,
+      .floating-chip,
+      .price-value,
+      .variant-price strong {
+        transition: none !important;
+        animation: none !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid,
+      .story-grid,
+      .design-grid,
+      .specs-grid,
+      .footer-top {
+        grid-template-columns: 1fr;
+      }
+      .hero-visual { min-height: auto; }
+      .hero-media,
+      .hero-media img { height: 36rem; }
+      .chip-a { right: 0.5rem; }
+      .chip-b { left: 0.5rem; }
+    }
+
+    @media (max-width: 860px) {
+      .header {
+        padding: 0.84rem 0.94rem;
+        border-radius: 1.35rem;
+      }
+      .nav,
+      .hide-mobile { display: none !important; }
+      .hero { padding-top: 34px; }
+      .hero-title { font-size: clamp(2.8rem, 13vw, 4.2rem); }
+      .hero-meta,
+      .hero-floating-bottom,
+      .story-highlights,
+      .footer-links-grid {
+        grid-template-columns: 1fr;
+      }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .feature-grid,
+      .design-mini-grid {
+        grid-template-columns: 1fr;
+      }
+      .gallery-card,
+      .gallery-card.small,
+      .design-main { min-height: 24rem; }
+      .design-main img,
+      .gallery-card img,
+      .hero-media img,
+      .hero-media { height: 24rem; }
+      .price-panel,
+      .price-copy,
+      .variant-top,
+      .gallery-head,
+      .footer-bottom {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+      .hero-floating-top {
+        display: grid;
+        gap: 0.8rem;
+      }
+      .hero-floating-sub { max-width: none; }
+      .floating-chip { display: none; }
+      .section { padding-top: 82px; }
+      .footer-top,
+      .footer-bottom {
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(calc(100% - 20px), var(--container)); }
+      .header-shell { padding-top: 10px; }
+      .header { width: calc(100% - 16px); }
+      .brand-mark {
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 0.85rem;
+      }
+      .btn { padding: 0.9rem 1.05rem; }
+      .price-copy,
+      .variant-top,
+      .gallery-head,
+      .footer-bottom {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+
+      .hero-meta,
+      .hero-floating-bottom,
+      .story-highlights,
+      .feature-grid,
+      .design-mini-grid,
+      .footer-links-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-lead,
+      .section-copy,
+      .story-copy p,
+      .mini-card-copy,
+      .bullet-item,
+      .footer-brand p,
+      .footer-col .list {
+        font-size: 0.94rem;
+      }
+      .price-panel,
+      .panel-body,
+      .variant-box,
+      .footer-top { padding: 1rem; }
+      .hero-floating,
+      .design-note {
+        left: 0.82rem;
+        right: 0.82rem;
+        bottom: 0.82rem;
+      }
+      .hero-media,
+      .hero-media img,
+      .design-main img,
+      .gallery-card img {
+        height: 21rem;
+      }
+
+      .gallery-card,
+      .gallery-card.small,
+      .design-main {
+        min-height: 21rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.5rem, 14vw, 3.6rem);
+      }
+
+      .price-panel {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .price-badge {
+        width: 2.75rem;
+        height: 2.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div class="cursor-glow"></div>
+
+  <div class="header-shell">
+    <header class="header" id="site-header">
+      <div class="brand">
+        <div class="brand-mark">LA</div>
+        <div class="brand-text">
+          <div class="brand-title">LAGOM ARC</div>
+          <div class="brand-sub">衡弧 · 重心自锁躺椅</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#story">故事</a>
+        <a href="#design">结构</a>
+        <a href="#gallery">图集</a>
+        <a href="#specs">参数</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="magnetic-wrap hide-mobile"><button class="btn btn-ghost">预约试坐</button></div>
+        <div class="magnetic-wrap"><button class="btn btn-primary">立即订购<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+      </div>
+    </header>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal show">
+          <div class="pill-row">
+            <span class="pill">Walnut + Acrylic</span>
+            <span class="pill">Editorial Product Experience</span>
+            <span class="pill">No Lever · No Gear · No Noise</span>
+          </div>
+
+          <div class="eyebrow">Gravity as Interface</div>
+          <h1 class="hero-title">不是被调节的躺椅。<span>是你重心的延长线。</span></h1>
+          <p class="hero-lead">《衡弧》以重力与几何取代传统档位与机关：当你微微前倾或后移，椅身沿一条被精细计算的空间弧线自然滑行，并在任意姿态自动归于稳定。胡桃木的时间感与亚克力的光感，在午后阳光里完成一次极安静、却非常明确的对话。</p>
+
+          <div class="hero-meta">
+            <div class="metric"><div class="metric-label">Structure</div><div class="metric-value">连续曲率轨道</div></div>
+            <div class="metric"><div class="metric-label">Balance</div><div class="metric-value">重心自锁停驻</div></div>
+            <div class="metric"><div class="metric-label">Material</div><div class="metric-value">胡桃木 × 亚克力</div></div>
+          </div>
+
+          <div class="price-panel reveal show delay-1">
+            <div class="price-badge">¥</div>
+            <div class="price-copy">
+              <div class="price-info">
+                <div class="price-label">Starting Price</div>
+                <div class="price-value" id="price-value">¥29,800</div>
+                <div class="price-note">含上门安装（部分城市）与基础调平服务</div>
+              </div>
+              <div class="magnetic-wrap"><button class="btn btn-secondary">下载画册</button></div>
+            </div>
+          </div>
+
+          <div class="cta-row reveal show delay-2">
+            <div class="magnetic-wrap"><button class="btn btn-primary">预约试坐<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+            <div class="magnetic-wrap"><button class="btn btn-secondary">联系设计师</button></div>
+          </div>
+
+          <div class="icon-meta reveal show delay-3">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.8L19 9.2l-3.9 3.2L16.2 18 12 15.3 7.8 18l1.1-5.6L5 9.2l5.1-1.4L12 3z"></path></svg>顶级木作</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>五年结构保修</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 6 8c0-4 6-6 9-6 0 3-2 9-6 13"></path><path d="M20 13a7 7 0 0 1-9 7"></path></svg>低VOC涂装</span>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal show delay-2" id="hero-visual">
+          <div class="floating-chip chip-a">Curvature System<strong>Continuous Track</strong></div>
+          <div class="floating-chip chip-b">Afternoon Light<strong>Shadow as Structure</strong></div>
+
+          <div class="hero-card" id="hero-card">
+            <div class="hero-media"><img id="hero-image" src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=2400&q=80" alt="LAGOM ARC render" /></div>
+            <div class="hero-floating">
+              <div class="hero-floating-top">
+                <div>
+                  <div class="hero-floating-label">LAGOM ARC</div>
+                  <div class="hero-floating-title">衡弧 · 重心自锁躺椅</div>
+                  <div class="hero-floating-sub" id="hero-floating-sub">午后光影、胡桃木纹理与透明支撑弧共同定义它的第一印象。</div>
+                </div>
+                <a class="hero-floating-link" href="#gallery">查看图集<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+              </div>
+              <div class="hero-floating-bottom">
+                <div class="hero-stat"><small>Motion</small><strong>无级滑行</strong></div>
+                <div class="hero-stat"><small>Feeling</small><strong>安静停驻</strong></div>
+                <div class="hero-stat"><small>Presence</small><strong>轻悬浮感</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="section">
+      <div class="container story-grid">
+        <div class="story-copy reveal">
+          <div class="section-head" style="margin-bottom:0;">
+            <div class="eyebrow">Design Story</div>
+            <h2 class="section-title">它不是一把椅子在配合身体，<br>而是结构在理解重心。</h2>
+          </div>
+          <p>传统躺椅往往要求你理解它的机关，再去接受它所提供的姿态。《衡弧》反其道而行：我们研究的不是拉杆、档位与阻尼，而是人体从坐到躺时，重心如何在一条连续轨迹上迁移。</p>
+          <p>当空间弧线被调校成一段足够宽的缓谷，椅身便可以在任意姿态自然停驻——无需锁止，也无需发出任何“机械确认”的噪音。你感受到的不是装置的存在，而是身体终于被一种更温和的结构接住。</p>
+          <p>胡桃木承担时间，亚克力承担光。前者会在使用中变得更深更温润，后者则不断把环境与太阳带入作品本身；因此，《衡弧》的完成，并不只在工厂，而在每一次被光照亮的午后。</p>
+        </div>
+
+        <div class="story-card reveal delay-1">
+          <div class="panel quote-card"><div class="panel-body"><div class="quote-label">一句话</div><div class="quote">不需要被调节的躺椅，<span>只需要你更诚实地移动重心。</span></div></div></div>
+          <div class="story-highlights">
+            <div class="panel"><div class="panel-body"><div class="mini-card-title">无档位</div><div class="mini-card-copy">连续姿态，意味着舒适不再被切成几段，而是停在任何你自然停下的位置。</div></div></div>
+            <div class="panel"><div class="panel-body"><div class="mini-card-title">无机关噪音</div><div class="mini-card-copy">没有齿轮、棘轮与弹簧回弹的机械感，空间因此保持更纯粹的安静。</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="design" class="section">
+      <div class="container design-grid">
+        <div class="reveal">
+          <div class="section-head" style="margin-bottom:0;">
+            <div class="eyebrow">Mechanism</div>
+            <h2 class="section-title">结构语言不强调复杂，<br>而强调“恰好正确”。</h2>
+            <p class="section-copy">底座不是四条腿，而是一对空间轨道弧。上部承托壳体通过四点滚轮沿轨道滑行。轨道曲率并非等半径，而是被精细地设计成一段“最低势能缓谷”，使椅身在任意姿态都更趋稳定。</p>
+          </div>
+
+          <div class="variant-box reveal delay-1">
+            <div class="variant-top">
+              <div>
+                <div class="variant-title">选择材质版本</div>
+                <div class="variant-sub">不同透明度，带来不同的空间存在感与光影层次。</div>
+              </div>
+              <div class="variant-price"><small>Current Price</small><strong id="variant-price">¥29,800</strong></div>
+            </div>
+            <div class="variant-options">
+              <button class="variant-btn active" data-price="¥29,800" data-image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=2400&q=80" data-sub="午后光影、胡桃木纹理与透明支撑弧共同定义它的第一印象。"><span>胡桃木 + 透明亚克力</span><span>clear acrylic</span></button>
+              <button class="variant-btn" data-price="¥31,800" data-image="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=2400&q=80" data-sub="烟熏亚克力强化体量层次，使作品更沉静，也更具陈设感。"><span>胡桃木 + 烟熏亚克力</span><span>smoked acrylic</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="design-visual reveal delay-2">
+          <div class="panel design-main"><img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=2400&q=80" alt="Mechanism view" /><div class="design-note"><div class="design-note-title">重心自锁 · 连续曲率轨道</div><div class="design-note-copy">你移动的是身体，椅子移动的是势能。结构感因此变得非常安静，甚至接近“消失”。</div></div></div>
+          <div class="design-mini-grid">
+            <div class="panel"><div class="panel-body"><div class="mini-card-title">四点滚动</div><div class="mini-card-copy">耐磨滚轮被包覆在轨道内侧，顺滑、安定，并兼顾长期维护的友好性。</div></div></div>
+            <div class="panel"><div class="panel-body"><div class="mini-card-title">空间弧底座</div><div class="mini-card-copy">透明支撑弧让结构感被削弱，留下的是一种近乎悬浮的视觉体验。</div></div></div>
+            <div class="panel"><div class="panel-body"><div class="mini-card-title">整体承托壳</div><div class="mini-card-copy">从头至腿的连续曲面减少分段与压点，让放松成为一种连续的动作。</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section">
+      <div class="container">
+        <div class="gallery-head reveal">
+          <div class="section-head" style="margin-bottom:0; max-width:none;">
+            <div class="eyebrow">Gallery</div>
+            <h2 class="section-title">它既适合被观看，<br>也适合被长期使用。</h2>
+            <p class="section-copy">效果图与结构线稿在这里被并置：前者强调气质与氛围，后者强调工程逻辑与复刻的可能性。</p>
+          </div>
+          <div class="magnetic-wrap"><button class="btn btn-secondary">获取 CAD 文件</button></div>
+        </div>
+
+        <div class="gallery-grid reveal delay-1">
+          <div class="panel gallery-card"><img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=2400&q=80" alt="Render" /><div class="gallery-overlay"><h3>午后阳光下的主视觉渲染</h3><p>用暖色自然光与长阴影强调体量、留白与悬浮感。</p></div></div>
+          <div class="panel gallery-card small"><img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=2400&q=80" alt="Line drawings" /><div class="gallery-overlay"><h3>结构线稿</h3><p>四视图线稿让设计语言与装配关系更易被读取。</p></div></div>
+        </div>
+
+        <div class="feature-grid reveal delay-2">
+          <div class="panel"><div class="panel-body"><div class="mini-card-title">午后阳光</div><div class="mini-card-copy">光线不是辅助元素，而是作品完成感的一部分。影子会参与塑造结构。</div></div></div>
+          <div class="panel"><div class="panel-body"><div class="mini-card-title">胡桃木纹理</div><div class="mini-card-copy">纹理方向与曲面受力路径一致，使视觉与结构叙事拥有同一种节奏。</div></div></div>
+          <div class="panel"><div class="panel-body"><div class="mini-card-title">亚克力折射</div><div class="mini-card-copy">透明材质削弱体量，却放大了光，让支撑结构近乎消失在空间里。</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs" class="section">
+      <div class="container specs-grid">
+        <div class="reveal">
+          <div class="section-head" style="margin-bottom:0;">
+            <div class="eyebrow">Specification</div>
+            <h2 class="section-title">参数不只是工程信息，<br>也是作品的边界。</h2>
+            <p class="section-copy">以下为建议工程尺寸，可根据身高、室内尺度与打样目标进行微调。若进入量产或高级打样阶段，还可继续推导轨道曲率参数与更精细的结构剖面。</p>
+          </div>
+          <div class="panel spec-sheet reveal delay-1"><div class="panel-body">
+            <div class="spec-row"><div class="spec-key">整体长度</div><div class="spec-val">≈ 1800 mm</div></div>
+            <div class="spec-row"><div class="spec-key">最大高度</div><div class="spec-val">≈ 950 mm</div></div>
+            <div class="spec-row"><div class="spec-key">底座外宽</div><div class="spec-val">≈ 750 mm</div></div>
+            <div class="spec-row"><div class="spec-key">轨道弧外径</div><div class="spec-val">≈ 1200–1400 mm</div></div>
+            <div class="spec-row"><div class="spec-key">承托壳厚度</div><div class="spec-val">12–18 mm（层压木 / 复材）</div></div>
+            <div class="spec-row"><div class="spec-key">滚轮</div><div class="spec-val">Ø60–80 mm 轴承轮 ×4</div></div>
+          </div></div>
+        </div>
+
+        <div class="delivery-grid reveal delay-2">
+          <div class="panel"><div class="panel-body"><div class="mini-card-title">交付内容</div><div class="bullet-list"><div class="bullet-item">效果图（午后光影风格）与单页主视觉展示</div><div class="bullet-item">四视图线稿（前 / 侧 / 后 / 45°）</div><div class="bullet-item">关键尺寸、装配逻辑与结构建议</div></div><div class="cta-row" style="margin-top:1.4rem;"><div class="magnetic-wrap"><button class="btn btn-primary">立即订购</button></div><div class="magnetic-wrap"><button class="btn btn-secondary">联系设计师</button></div></div></div></div>
+          <div class="panel"><div class="panel-body"><div class="mini-card-title">适配空间建议</div><div class="mini-card-copy" style="margin-top:0.8rem;">建议放置在侧光区域（窗边 1–2 m），让亚克力底座投下长阴影。背景以微水泥、木地板或浅暖灰墙面最佳，尽量避免强烈纹理与高噪声陈设干扰作品本身。</div></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-shell reveal delay-1">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h3>LAGOM ARC｜衡弧</h3>
+          <p>一件由重心与光影共同完成的躺椅。它并不靠复杂机关建立价值，而靠一种更克制、更高级的结构逻辑，持续说服你留下来。</p>
+        </div>
+        <div class="footer-links-grid">
+          <div class="footer-col"><h4>Navigation</h4><div class="list"><a href="#story">故事</a><a href="#design">结构</a><a href="#gallery">图集</a><a href="#specs">参数</a></div></div>
+          <div class="footer-col"><h4>Contact</h4><div class="list"><div>Studio: Changsha · Tokyo</div><div>Service: Mon–Sat 10:00–19:00</div><div id="copyright"></div></div></div>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>Premium editorial product landing page</span><span>Crafted for a quieter, more exacting visual language.</span></div>
+    </div>
+  </footer>
+
+  <script>
+    const copyrightEl = document.getElementById('copyright');
+    if (copyrightEl) copyrightEl.textContent = `© ${new Date().getFullYear()} LAGOM ARC`;
+
+    const variantButtons = Array.from(document.querySelectorAll('.variant-btn'));
+    const priceValue = document.getElementById('price-value');
+    const variantPrice = document.getElementById('variant-price');
+    const heroImage = document.getElementById('hero-image');
+    const heroFloatingSub = document.getElementById('hero-floating-sub');
+
+    const bump = (el) => {
+      if (!el) return;
+      el.classList.add('bump');
+      window.setTimeout(() => el.classList.remove('bump'), 240);
+    };
+
+    variantButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        variantButtons.forEach((btn) => btn.classList.remove('active'));
+        button.classList.add('active');
+        const price = button.getAttribute('data-price') || '¥29,800';
+        const image = button.getAttribute('data-image');
+        const sub = button.getAttribute('data-sub');
+
+        if (priceValue) {
+          priceValue.textContent = price;
+          bump(priceValue);
+        }
+        if (variantPrice) {
+          variantPrice.textContent = price;
+          bump(variantPrice);
+        }
+        if (image && heroImage) {
+          heroImage.style.opacity = '0.55';
+          heroImage.style.transform = 'scale(1.1)';
+          window.setTimeout(() => {
+            heroImage.src = image;
+            heroImage.onload = () => {
+              heroImage.style.opacity = '1';
+              heroImage.style.transform = 'scale(1.04)';
+            };
+          }, 180);
+        }
+        if (sub && heroFloatingSub) {
+          heroFloatingSub.style.opacity = '0.35';
+          window.setTimeout(() => {
+            heroFloatingSub.textContent = sub;
+            heroFloatingSub.style.opacity = '1';
+          }, 160);
+        }
+      });
+    });
+
+    const revealEls = Array.from(document.querySelectorAll('.reveal'));
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!prefersReduced && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('show');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -60px 0px' });
+
+      revealEls.forEach((el, index) => {
+        if (index < 4) return;
+        io.observe(el);
+      });
+    } else {
+      revealEls.forEach((el) => el.classList.add('show'));
+    }
+
+    const header = document.getElementById('site-header');
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+    const navLinks = Array.from(document.querySelectorAll('.nav a'));
+    let ticking = false;
+
+    const updateHeader = () => {
+      const y = window.scrollY;
+      if (header) {
+        header.classList.toggle('scrolled', y > 18);
+      }
+      ticking = false;
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeader);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach((link) => {
+            const active = link.getAttribute('href') === `#${id}`;
+            link.classList.toggle('active', active);
+          });
+        });
+      }, { threshold: 0.45, rootMargin: '-20% 0px -35% 0px' });
+
+      sections.forEach((section) => sectionObserver.observe(section));
+    }
+
+    const cursorGlow = document.querySelector('.cursor-glow');
+    if (cursorGlow && !prefersReduced) {
+      document.body.classList.add('pointer-ready');
+      let gx = window.innerWidth / 2;
+      let gy = window.innerHeight / 2;
+      let tx = gx;
+      let ty = gy;
+      const renderGlow = () => {
+        gx += (tx - gx) * 0.08;
+        gy += (ty - gy) * 0.08;
+        cursorGlow.style.transform = `translate3d(${gx - 176}px, ${gy - 176}px, 0)`;
+        window.requestAnimationFrame(renderGlow);
+      };
+      window.addEventListener('pointermove', (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+      }, { passive: true });
+      renderGlow();
+    }
+
+    const magneticWraps = Array.from(document.querySelectorAll('.magnetic-wrap'));
+    if (!prefersReduced) {
+      magneticWraps.forEach((wrap) => {
+        wrap.addEventListener('pointermove', (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const px = e.clientX - rect.left - rect.width / 2;
+          const py = e.clientY - rect.top - rect.height / 2;
+          wrap.style.transform = `translate3d(${px * 0.12}px, ${py * 0.12}px, 0)`;
+        });
+        wrap.addEventListener('pointerleave', () => {
+          wrap.style.transform = 'translate3d(0,0,0)';
+        });
+      });
+    }
+
+    const heroCard = document.getElementById('hero-card');
+    const heroVisual = document.getElementById('hero-visual');
+    if (heroCard && heroVisual && !prefersReduced) {
+      heroVisual.addEventListener('pointermove', (e) => {
+        const rect = heroVisual.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 7;
+        const ry = (px - 0.5) * 10;
+        heroCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -4px, 0)`;
+        const chipA = heroVisual.querySelector('.chip-a');
+        const chipB = heroVisual.querySelector('.chip-b');
+        if (chipA) chipA.style.transform = `translate3d(${(px - 0.5) * 16}px, ${(py - 0.5) * 12}px, 0)`;
+        if (chipB) chipB.style.transform = `translate3d(${(0.5 - px) * 18}px, ${(0.5 - py) * 14}px, 0)`;
+      });
+      heroVisual.addEventListener('pointerleave', () => {
+        heroCard.style.transform = 'rotateX(0deg) rotateY(0deg) translate3d(0,0,0)';
+        const chipA = heroVisual.querySelector('.chip-a');
+        const chipB = heroVisual.querySelector('.chip-b');
+        if (chipA) chipA.style.transform = 'translate3d(0,0,0)';
+        if (chipB) chipB.style.transform = 'translate3d(0,0,0)';
+      });
+    }
+  </script>
+</body>
+</html>
